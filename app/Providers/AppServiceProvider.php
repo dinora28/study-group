@@ -14,7 +14,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (getenv('RENDER') || str_starts_with((string) config('app.url'), 'https://')) {
+        if (!app()->runningInConsole() && (
+            request()->header('X-Forwarded-Proto') === 'https' ||
+            str_contains(request()->getHost(), 'onrender.com')
+        )) {
             URL::forceScheme('https');
         }
     }
