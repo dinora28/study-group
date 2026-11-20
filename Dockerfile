@@ -18,8 +18,8 @@ RUN touch database/database.sqlite
 
 EXPOSE 10000
 
-CMD php artisan optimize:clear && \
-    php artisan key:generate --force && \
+CMD php artisan key:generate --force && \
     php artisan migrate --force && \
+    (php artisan optimize:clear || true) && \
     (php artisan db:seed --force || true) && \
     php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
