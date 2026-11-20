@@ -1,6 +1,7 @@
-FROM php:8.3-cli
+FROM php:8.4-cli
 
-RUN apt-get update && apt-get install -y git unzip nodejs npm \
+RUN apt-get update && apt-get install -y git unzip libzip-dev libsqlite3-dev nodejs npm \
+    && docker-php-ext-install zip pdo_sqlite \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -8,7 +9,8 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader
+RUN cp -n .env.example .env || true
+RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
 RUN npm install && npm run build
 
 RUN touch database/database.sqlite
