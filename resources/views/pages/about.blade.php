@@ -6,7 +6,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h1 class="text-4xl font-extrabold mb-4">Про групу С-55</h1>
             <p class="text-blue-100 text-lg max-w-3xl">
-                Група С-55 — це спільнота курсантів, об'єднаних навчанням, розвитком та взаємопідтримкою.
+                Група С-55 — це спільнота курсантів 2 курсу, об'єднаних навчанням, розвитком та взаємопідтримкою.
             </p>
         </div>
     </section>
@@ -32,7 +32,7 @@
             </div>
             <div class="bg-white rounded-2xl shadow-sm p-6 border-t-4 border-purple-600">
                 <h3 class="text-lg font-semibold text-gray-900 mb-2">Організація</h3>
-                <p class="text-gray-600 text-sm">Збори, планування сесії та розподіл чергувань у гуртожитку.</p>
+                <p class="text-gray-600 text-sm">Збори, планування сесії та розподіл нарядів у гуртожитку.</p>
             </div>
         </section>
     </div>

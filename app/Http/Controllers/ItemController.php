@@ -40,8 +40,10 @@ class ItemController extends Controller
         return view('items.index', compact('items', 'categories'));
     }
 
-    public function show(Item $item)
+    public function show($id)
     {
+        $item = Item::with(['category', 'user', 'applications'])->findOrFail($id);
+
         return view('items.show', compact('item'));
     }
 }

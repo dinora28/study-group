@@ -5,9 +5,9 @@
     <div class="bg-white rounded-xl shadow-md p-8 border-l-4 border-blue-600">
         <div class="flex items-center gap-3 mb-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-                {{ $item->category->name }}
+                {{ $item->category?->name ?? 'Без категорії' }}
             </span>
-            <span class="text-sm text-gray-500">Автор: {{ $item->user->name }}</span>
+            <span class="text-sm text-gray-500">Автор: {{ $item->user?->name ?? 'Невідомий автор' }}</span>
         </div>
 
         <h1 class="text-3xl font-bold text-blue-900 mb-4">{{ $item->title }}</h1>
