@@ -10,7 +10,8 @@ class HomeController extends Controller
     {
         $latestItems = Item::with('category')
             ->where('status', 'published')
-            ->latest()
+            ->where('starts_at', '>', now())
+            ->orderBy('starts_at')
             ->take(3)
             ->get();
 

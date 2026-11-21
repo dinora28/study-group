@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Item;
 use App\Models\Category;
+use App\Models\Item;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
@@ -13,19 +13,21 @@ class ItemController extends Controller
         $categories = Category::all();
 
         $query = Item::with(['category', 'user'])
+            ->withCount([
+                'applications as active_applications_count' => function ($q) {
+                    $q->where('status', 'active');
+                },
+            ])
             ->where('status', 'published');
 
-        // 1. Пошук за назвою
         if ($request->filled('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
         }
 
-        // 2. Фільтрація за категорією
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
         }
 
-        // 3. Фільтрація за діапазоном дат початку
         if ($request->filled('date_from')) {
             $query->whereDate('starts_at', '>=', $request->date_from);
         }
@@ -34,7 +36,6 @@ class ItemController extends Controller
             $query->whereDate('starts_at', '<=', $request->date_to);
         }
 
-        // 4. Пагінація по 9 об'єктів зі збереженням параметрів пошуку
         $items = $query->latest()->paginate(9)->withQueryString();
 
         return view('items.index', compact('items', 'categories'));
