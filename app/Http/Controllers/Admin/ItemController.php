@@ -7,14 +7,17 @@ use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
 use App\Models\Category;
 use App\Models\Item;
-use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
 class ItemController extends Controller
 {
     public function index()
     {
-        $items = Item::with('category')->withCount('applications')->latest()->get();
+        $items = Item::with('category')
+            ->withCount(['applications' => fn ($query) => $query->where('status', 'active')])
+            ->latest()
+            ->get();
+
         return view('admin.items.index', compact('items'));
     }
 
@@ -24,13 +27,11 @@ class ItemController extends Controller
         return view('admin.items.create', compact('categories'));
     }
 
-    // Використовуємо StoreItemRequest для валідації
     public function store(StoreItemRequest $request)
     {
         $data = $request->validated();
-$data['user_id'] = auth()->id(); // Прив'язуємо об'єкт до поточного користувача
+        $data['user_id'] = auth()->id();
 
-        // Якщо завантажено картинку — зберігаємо її
         if ($request->hasFile('image')) {
             $data['image_path'] = $request->file('image')->store('items', 'public');
         }
@@ -53,12 +54,10 @@ $data['user_id'] = auth()->id(); // Прив'язуємо об'єкт до по�
         return view('admin.items.edit', compact('item', 'categories'));
     }
 
-    // Використовуємо UpdateItemRequest для валідації
     public function update(UpdateItemRequest $request, Item $item)
     {
         $data = $request->validated();
 
-        // Якщо завантажено нову картинку — видаляємо стару і зберігаємо нову
         if ($request->hasFile('image')) {
             if ($item->image_path && Storage::disk('public')->exists($item->image_path)) {
                 Storage::disk('public')->delete($item->image_path);
@@ -80,7 +79,6 @@ $data['user_id'] = auth()->id(); // Прив'язуємо об'єкт до по�
                 ->with('error', 'Об\'єкт вже має подані заявки! Фізичне видалення заборонено — переведено у статус "Архівовано".');
         }
 
-        // Якщо об'єкт видаляється фізично, видаляємо і його картинку
         if ($item->image_path && Storage::disk('public')->exists($item->image_path)) {
             Storage::disk('public')->delete($item->image_path);
         }

@@ -29,14 +29,69 @@ class CourseworkTest extends TestCase
         ], $overrides));
     }
 
+    public function test_home_page_displays_upcoming_published_items(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $item = $this->createItem($admin, ['title' => 'Актуальний захід групи С-55']);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee($item->title);
+    }
+
     public function test_catalog_page_opens_successfully(): void
     {
         $this->get('/items')->assertStatus(200);
     }
 
+    public function test_catalog_search_and_category_filter_work(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $catStudy = Category::create(['name' => 'Навчання', 'slug' => 'study']);
+        $catEvents = Category::create(['name' => 'Заходи', 'slug' => 'events']);
+
+        $this->createItem($admin, [
+            'title' => 'Консультація з Oracle',
+            'category_id' => $catStudy->id,
+        ]);
+        $this->createItem($admin, [
+            'title' => 'Поїздка на ВДНГ',
+            'category_id' => $catEvents->id,
+        ]);
+
+        $this->get('/items?search=Oracle&category_id=' . $catStudy->id)
+            ->assertStatus(200)
+            ->assertSee('Консультація з Oracle')
+            ->assertDontSee('Поїздка на ВДНГ');
+    }
+
     public function test_nonexistent_item_returns_404(): void
     {
         $this->get('/items/999999')->assertStatus(404);
+    }
+
+    public function test_guest_cannot_view_draft_item(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $draft = $this->createItem($admin, ['status' => 'draft']);
+
+        $this->get('/items/' . $draft->id)->assertStatus(404);
+    }
+
+    public function test_new_registered_user_gets_user_role_by_default(): void
+    {
+        $this->post('/register', [
+            'name' => 'Новий Курсант',
+            'email' => 'newcadet@kpi.ua',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'admin',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'newcadet@kpi.ua',
+            'role' => 'user',
+        ]);
     }
 
     public function test_guest_cannot_access_dashboard(): void
@@ -56,6 +111,14 @@ class CourseworkTest extends TestCase
         $user = User::factory()->create(['role' => 'user']);
 
         $this->actingAs($user)->get('/admin/items')->assertStatus(403);
+        $this->actingAs($user)->get('/admin/statistics')->assertStatus(403);
+    }
+
+    public function test_admin_can_access_statistics(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get(route('admin.statistics'))->assertStatus(200);
     }
 
     public function test_admin_validation_rejects_invalid_item_data(): void
@@ -69,6 +132,55 @@ class CourseworkTest extends TestCase
                 'capacity' => 0,
             ])
             ->assertSessionHasErrors(['title', 'description', 'category_id', 'starts_at', 'ends_at', 'capacity']);
+    }
+
+    public function test_admin_can_create_and_delete_item_without_applications(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Збори', 'slug' => 'org']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.items.store'), [
+                'title' => 'Новий тестовий захід',
+                'description' => 'Достатньо довгий опис нового тестового заходу для перевірки CRUD.',
+                'category_id' => $category->id,
+                'starts_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+                'ends_at' => now()->addDays(2)->addHours(2)->format('Y-m-d H:i:s'),
+                'capacity' => 15,
+                'status' => 'published',
+            ])
+            ->assertRedirect(route('admin.items.index'));
+
+        $item = Item::where('title', 'Новий тестовий захід')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.items.destroy', $item))
+            ->assertRedirect(route('admin.items.index'));
+
+        $this->assertDatabaseMissing('items', ['id' => $item->id]);
+    }
+
+    public function test_admin_cannot_reduce_capacity_below_active_applications(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
+        $item = $this->createItem($admin, ['capacity' => 5]);
+
+        Application::create(['user_id' => $user1->id, 'item_id' => $item->id, 'status' => 'active']);
+        Application::create(['user_id' => $user2->id, 'item_id' => $item->id, 'status' => 'active']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.items.update', $item), [
+                'title' => $item->title,
+                'description' => $item->description,
+                'category_id' => $item->category_id,
+                'starts_at' => $item->starts_at->format('Y-m-d H:i:s'),
+                'ends_at' => $item->ends_at->format('Y-m-d H:i:s'),
+                'capacity' => 1,
+                'status' => 'published',
+            ])
+            ->assertSessionHasErrors('capacity');
     }
 
     public function test_item_with_applications_is_archived_instead_of_deleted(): void
@@ -133,25 +245,34 @@ class CourseworkTest extends TestCase
         ]);
     }
 
-    public function test_user_cannot_apply_when_capacity_is_full(): void
+    public function test_user_cannot_apply_when_capacity_is_full_or_archived(): void
     {
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
-        $item = $this->createItem($user1, ['capacity' => 1]);
+        $fullItem = $this->createItem($user1, ['capacity' => 1]);
+        $archivedItem = $this->createItem($user1, ['status' => 'archived']);
 
         Application::create([
             'user_id' => $user1->id,
-            'item_id' => $item->id,
+            'item_id' => $fullItem->id,
             'status' => 'active',
         ]);
 
         $this->actingAs($user2)
-            ->post(route('applications.store', $item))
+            ->post(route('applications.store', $fullItem))
+            ->assertSessionHas('error');
+
+        $this->actingAs($user2)
+            ->post(route('applications.store', $archivedItem))
             ->assertSessionHas('error');
 
         $this->assertDatabaseMissing('applications', [
             'user_id' => $user2->id,
-            'item_id' => $item->id,
+            'item_id' => $fullItem->id,
+        ]);
+        $this->assertDatabaseMissing('applications', [
+            'user_id' => $user2->id,
+            'item_id' => $archivedItem->id,
         ]);
     }
 }

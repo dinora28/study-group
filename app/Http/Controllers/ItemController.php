@@ -43,8 +43,18 @@ class ItemController extends Controller
 
     public function show($id)
     {
-        $item = Item::with(['category', 'user', 'applications'])->findOrFail($id);
+        $item = Item::with(['category', 'user'])->findOrFail($id);
 
-        return view('items.show', compact('item'));
+        if ($item->status === 'draft' && auth()->user()?->role !== 'admin') {
+            abort(404);
+        }
+
+        $activeApplicationsCount = $item->applications()->where('status', 'active')->count();
+        $freeSeats = max(0, $item->capacity - $activeApplicationsCount);
+        $hasActiveApplication = auth()->check()
+            ? $item->applications()->where('user_id', auth()->id())->where('status', 'active')->exists()
+            : false;
+
+        return view('items.show', compact('item', 'activeApplicationsCount', 'freeSeats', 'hasActiveApplication'));
     }
 }

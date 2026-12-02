@@ -1,48 +1,41 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\ItemController as AdminItemController;
+use App\Http\Controllers\Admin\StatisticsController;
+use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// --- НАШІ ПУБЛІЧНІ МАРШРУТИ ---
+// Публічні маршрути
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/about', [\App\Http\Controllers\PageController::class, 'about'])->name('about');
-Route::get('/gallery', [\App\Http\Controllers\PageController::class, 'gallery'])->name('gallery');
-Route::get('/contacts', [\App\Http\Controllers\PageController::class, 'contacts'])->name('contacts');
-Route::get('/faq', [\App\Http\Controllers\PageController::class, 'faq'])->name('faq');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery');
+Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/items', [ItemController::class, 'index'])->name('items.index');
 Route::get('/items/{id}', [ItemController::class, 'show'])->whereNumber('id')->name('items.show');
 
-// --- НАША АДМІН-ПАНЕЛЬ ---
+// Адміністративна панель
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
     Route::resource('items', AdminItemController::class);
+    Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics');
+    Route::get('/items/{item}/applications', [StatisticsController::class, 'applications'])->name('items.applications');
 });
 
-// --- МАРШРУТИ СИСТЕМИ ВХОДУ (LARAVEL BREEZE) ---
-Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])
-    ->middleware(['auth'])
-    ->name('dashboard');
-
+// Особистий кабінет, профіль та заявки
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
-require __DIR__.'/auth.php';
-use App\Http\Controllers\ApplicationController;
-
-// Маршрути для роботи з заявками (доступні лише авторизованим)
-Route::middleware('auth')->group(function () {
     Route::post('/items/{item}/apply', [ApplicationController::class, 'store'])->name('applications.store');
     Route::delete('/items/{item}/apply', [ApplicationController::class, 'destroy'])->name('applications.destroy');
 });
-Route::get('/admin/statistics', [\App\Http\Controllers\Admin\StatisticsController::class, 'index'])
-    ->middleware(['auth', 'admin'])
-    ->name('admin.statistics');
 
-Route::get('/admin/items/{item}/applications', [\App\Http\Controllers\Admin\StatisticsController::class, 'applications'])
-    ->middleware(['auth', 'admin'])
-    ->name('admin.items.applications');
+require __DIR__.'/auth.php';

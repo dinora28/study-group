@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 class="text-3xl font-bold text-blue-900">Керування об'єктами (Адмін-панель)</h1>
         <a href="{{ route('admin.items.create') }}" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition">
             + Створити об'єкт
@@ -21,14 +21,14 @@
         </div>
     @endif
 
-    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="bg-white rounded-xl shadow-md overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead class="bg-slate-800 text-white text-sm uppercase">
                 <tr>
                     <th class="py-3.5 px-4">ID</th>
                     <th class="py-3.5 px-4">Назва</th>
                     <th class="py-3.5 px-4">Категорія</th>
-                    <th class="py-3.5 px-4">Місць / Заявок</th>
+                    <th class="py-3.5 px-4">Місць / Активних заявок</th>
                     <th class="py-3.5 px-4">Статус</th>
                     <th class="py-3.5 px-4 text-right">Дії (CRUD)</th>
                 </tr>
@@ -49,7 +49,8 @@
                                 <span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-xs font-semibold">Архівовано</span>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4 text-right space-x-2">
+                        <td class="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
+                            <a href="{{ route('admin.items.applications', $item) }}" class="text-indigo-600 hover:underline font-medium">Заявки</a>
                             <a href="{{ route('admin.items.show', $item) }}" class="text-blue-600 hover:underline font-medium">Перегляд</a>
                             <a href="{{ route('admin.items.edit', $item) }}" class="text-amber-600 hover:underline font-medium">Редагувати</a>
                             

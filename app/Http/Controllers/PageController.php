@@ -13,10 +13,14 @@ class PageController extends Controller
 
     public function gallery()
     {
-        $images = collect(File::files(public_path('images/gallery')))
-            ->filter(fn ($file) => in_array(strtolower($file->getExtension()), ['jpg', 'jpeg', 'png', 'webp']))
-            ->map(fn ($file) => asset('images/gallery/' . $file->getFilename()))
-            ->values();
+        $galleryPath = public_path('images/gallery');
+
+        $images = File::isDirectory($galleryPath)
+            ? collect(File::files($galleryPath))
+                ->filter(fn ($file) => in_array(strtolower($file->getExtension()), ['jpg', 'jpeg', 'png', 'webp']))
+                ->map(fn ($file) => asset('images/gallery/' . $file->getFilename()))
+                ->values()
+            : collect();
 
         return view('pages.gallery', compact('images'));
     }

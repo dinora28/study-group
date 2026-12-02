@@ -4,11 +4,7 @@
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
-@if($errors->any())
-    <div style="color: red; font-size: 20px; font-weight: bold; margin-bottom: 20px; text-align: center;">
-        ПОМИЛКА: {{ $errors->first() }}
-    </div>
-@endif
+
         <!-- Email Address -->
         <div>
             <x-input-label for="email" :value="__('Електронна пошта')" />

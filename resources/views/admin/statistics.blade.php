@@ -2,9 +2,9 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-10">
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <h1 class="text-3xl font-bold text-blue-900">Статистика системи</h1>
-        <a href="{{ url('/admin/items') }}" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">
+        <a href="{{ route('admin.items.index') }}" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">
             ← До керування об'єктами
         </a>
     </div>
@@ -56,9 +56,13 @@
                                 <td class="py-3 px-4 text-gray-600">#{{ $item->id }}</td>
                                 <td class="py-3 px-4 font-semibold text-blue-900">{{ $item->title }}</td>
                                 <td class="py-3 px-4">
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $item->status === 'published' ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700' }}">
-                                        {{ $item->status === 'published' ? 'Опубліковано' : $item->status }}
-                                    </span>
+                                    @if($item->status === 'published')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Опубліковано</span>
+                                    @elseif($item->status === 'draft')
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-200 text-gray-700">Чернетка</span>
+                                    @else
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700">Архівовано</span>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-4 font-medium">
                                     {{ $item->active_applications_count }} / {{ $item->capacity }}

@@ -10,12 +10,11 @@ return new class extends Migration
     {
         Schema::create('applications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete(); // Хто подав заявку
-            $table->foreignId('item_id')->constrained()->cascadeOnDelete(); // На який об'єкт[cite: 14]
-            $table->string('status')->default('active'); // Статус: active або cancelled[cite: 14]
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('item_id')->constrained()->cascadeOnDelete();
+            $table->string('status')->default('active'); // active або cancelled
             $table->timestamps();
-            
-            // Унікальна пара користувача та об'єкта (щоб не було дублікатів)[cite: 14]
+
             $table->unique(['user_id', 'item_id']);
         });
     }
