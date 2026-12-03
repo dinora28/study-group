@@ -3,31 +3,45 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-8">
     <!-- Привітання та призначення системи -->
-    <section class="mb-12 bg-white rounded-xl shadow-md p-8 text-center">
-        <h1 class="text-3xl font-bold text-blue-900 mb-4">Портал навчальної групи С-55</h1>
-        <p class="text-lg text-gray-700 max-w-3xl mx-auto mb-6">
-            Офіційний вебпортал групи С-55 для організації навчальних консультацій, спільних заходів, організаційних зборів та онлайн-реєстрації курсантів.
-        </p>
-        <div class="flex flex-wrap justify-center gap-4">
-            <a href="{{ route('items.index') }}"
-               class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
-                Перейти до каталогу
-            </a>
-            @auth
-                <a href="{{ route('dashboard') }}"
-                   class="bg-gray-200 text-gray-800 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
-                    Особистий кабінет
+    <section class="relative mb-12 rounded-2xl shadow-lg overflow-hidden border border-white/70">
+        <img src="{{ asset('images/hero-group.jpg') }}"
+             srcset="{{ asset('images/hero-group-sm.jpg') }} 960w, {{ asset('images/hero-group.jpg') }} 1920w"
+             sizes="(min-width: 1280px) 1280px, 100vw"
+             alt="Навчальна група С-55"
+             class="absolute inset-0 w-full h-full object-cover">
+
+        <!-- Легка біла вуаль: фото трохи просвічує, а текст добре читається -->
+        <div class="absolute inset-0 bg-gradient-to-b from-white/45 via-white/65 to-white/80"></div>
+
+        <div class="relative px-6 py-16 md:py-24 text-center">
+            <span class="inline-block mb-4 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm text-xs font-bold uppercase tracking-widest text-blue-700 shadow-sm">
+                Навчальна група С-55
+            </span>
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-900 mb-4 drop-shadow-sm">Портал навчальної групи С-55</h1>
+            <p class="text-lg text-gray-800 max-w-3xl mx-auto mb-8">
+                Офіційний вебпортал групи С-55 для організації навчальних консультацій, спільних заходів, організаційних зборів та онлайн-реєстрації курсантів.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="{{ route('items.index') }}"
+                   class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:bg-blue-700 transition">
+                    Перейти до каталогу
                 </a>
-            @else
-                <a href="{{ route('login') }}"
-                   class="bg-gray-200 text-gray-800 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
-                    Увійти
-                </a>
-                <a href="{{ route('register') }}"
-                   class="border border-blue-600 text-blue-700 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition">
-                    Реєстрація
-                </a>
-            @endauth
+                @auth
+                    <a href="{{ route('dashboard') }}"
+                       class="bg-white/90 text-gray-800 px-6 py-3 rounded-lg font-semibold shadow-sm hover:bg-white transition">
+                        Особистий кабінет
+                    </a>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="bg-white/90 text-gray-800 px-6 py-3 rounded-lg font-semibold shadow-sm hover:bg-white transition">
+                        Увійти
+                    </a>
+                    <a href="{{ route('register') }}"
+                       class="border border-blue-600 bg-white/60 text-blue-700 px-6 py-3 rounded-lg font-semibold hover:bg-white transition">
+                        Реєстрація
+                    </a>
+                @endauth
+            </div>
         </div>
     </section>
 

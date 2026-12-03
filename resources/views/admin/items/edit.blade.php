@@ -57,7 +57,7 @@
         </div>
 
         <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Зображення (завантажте нове, щоб замінити старе)</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Зображення (JPEG/PNG/WebP до 5 МБ, завантажте нове, щоб замінити старе)</label>
             @if($item->image_path)
                 <div class="mb-2">
                     <img src="{{ asset('storage/' . $item->image_path) }}" alt="Current Image" class="h-20 rounded shadow-sm">

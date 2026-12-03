@@ -167,7 +167,7 @@ class GroupS55Seeder extends Seeder
             ],
             [
                 'category' => 'sport',
-                'title' => 'Тренінг з тактичної медицини (мала група)',
+                'title' => 'Тренінг з тактичної медицини (мала  група)',
                 'description' => 'Інтенсивне практичне заняття з надання домедичної допомоги в обмеженій групі до 3 учасників.',
                 'starts_at' => now()->addDays(4),
                 'ends_at' => now()->addDays(4)->addHours(2),

@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CourseworkTest extends TestCase
@@ -119,6 +121,56 @@ class CourseworkTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
 
         $this->actingAs($admin)->get(route('admin.statistics'))->assertStatus(200);
+    }
+
+    public function test_admin_can_upload_photo_when_creating_item(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Збори', 'slug' => 'org']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.items.store'), [
+                'title' => 'Захід із фотографією',
+                'description' => 'Достатньо довгий опис нового тестового заходу для перевірки завантаження.',
+                'category_id' => $category->id,
+                'starts_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+                'ends_at' => now()->addDays(2)->addHours(2)->format('Y-m-d H:i:s'),
+                'capacity' => 15,
+                'status' => 'published',
+                'image' => UploadedFile::fake()->image('photo.jpg', 800, 600, 'jpeg'),
+            ])
+            ->assertRedirect(route('admin.items.index'));
+
+        $item = Item::where('title', 'Захід із фотографією')->firstOrFail();
+
+        $this->assertNotNull($item->image_path);
+        Storage::disk('public')->assertExists($item->image_path);
+    }
+
+    public function test_new_item_appears_first_on_home_and_catalog(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Збори', 'slug' => 'org']);
+        $this->createItem($admin, ['title' => 'Старий захід групи С-55']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.items.store'), [
+                'title' => 'Щойно створений захід С-55',
+                'description' => 'Достатньо довгий опис нового тестового заходу для перевірки порядку.',
+                'category_id' => $category->id,
+                'starts_at' => now()->addDays(3)->format('Y-m-d H:i:s'),
+                'ends_at' => now()->addDays(3)->addHours(2)->format('Y-m-d H:i:s'),
+                'capacity' => 15,
+                'status' => 'published',
+            ])
+            ->assertRedirect(route('admin.items.index'));
+
+        $this->get('/')->assertSeeInOrder(['Щойно створений захід С-55', 'Старий захід групи С-55']);
+        $this->get('/items')->assertSeeInOrder(['Щойно створений захід С-55', 'Старий захід групи С-55']);
+        $this->actingAs($admin)->get(route('admin.items.index'))
+            ->assertSeeInOrder(['Щойно створений захід С-55', 'Старий захід групи С-55']);
     }
 
     public function test_admin_validation_rejects_invalid_item_data(): void

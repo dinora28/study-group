@@ -16,6 +16,7 @@ class ItemController extends Controller
         $items = Item::with('category')
             ->withCount(['applications' => fn ($query) => $query->where('status', 'active')])
             ->latest()
+            ->orderByDesc('id')
             ->get();
 
         return view('admin.items.index', compact('items'));

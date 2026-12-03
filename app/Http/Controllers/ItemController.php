@@ -36,7 +36,8 @@ class ItemController extends Controller
             $query->whereDate('starts_at', '<=', $request->date_to);
         }
 
-        $items = $query->latest()->paginate(9)->withQueryString();
+        // Спочатку щойно створені об'єкти (created_at, а потім id — на випадок однакового часу)
+        $items = $query->latest()->orderByDesc('id')->paginate(9)->withQueryString();
 
         return view('items.index', compact('items', 'categories'));
     }

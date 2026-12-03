@@ -53,9 +53,28 @@
             </div>
         </div>
 
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Зображення (JPEG, PNG, WebP до 2 МБ)</label>
-            <input type="file" name="image" accept="image/jpeg, image/png, image/webp" class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-gray-50">
+        <div x-data="{ photoUrl: null, photoName: '' }">
+            <label for="image" class="block text-sm font-semibold text-gray-700 mb-1">
+                Фотографія об'єкта <span class="font-normal text-gray-500">(необов'язково, JPEG/PNG/WebP до 5 МБ)</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4">
+                <div class="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-blue-100 flex items-center justify-center">
+                    <template x-if="photoUrl">
+                        <img :src="photoUrl" alt="Попередній перегляд фото" class="h-full w-full object-cover">
+                    </template>
+                    <svg x-show="!photoUrl" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.407-1.407a2.25 2.25 0 013.182 0l2.61 2.61M3 19.5h18M8.25 8.25h.008v.008H8.25v-.008z" />
+                    </svg>
+                </div>
+                <div class="min-w-[180px] flex-1">
+                    <label for="image" class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition">
+                        Обрати фотографію
+                    </label>
+                    <input id="image" name="image" type="file" accept="image/jpeg, image/png, image/webp" class="sr-only"
+                           @change="photoName = $event.target.files[0]?.name || ''; photoUrl = photoName ? URL.createObjectURL($event.target.files[0]) : null">
+                    <p class="mt-2 text-xs text-gray-500" x-text="photoName || 'Файл ще не обрано'"></p>
+                </div>
+            </div>
             @error('image') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
 

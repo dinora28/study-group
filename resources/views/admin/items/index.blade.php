@@ -37,7 +37,17 @@
                 @foreach($items as $item)
                     <tr class="hover:bg-gray-50">
                         <td class="py-3.5 px-4 font-bold text-gray-600">#{{ $item->id }}</td>
-                        <td class="py-3.5 px-4 font-semibold text-gray-900">{{ $item->title }}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                @if($item->image_path)
+                                    <img src="{{ asset('storage/' . $item->image_path) }}" alt=""
+                                         class="h-10 w-14 shrink-0 rounded object-cover border border-gray-200">
+                                @else
+                                    <span class="h-10 w-14 shrink-0 rounded bg-blue-50 flex items-center justify-center text-xs text-blue-300">—</span>
+                                @endif
+                                <span class="font-semibold text-gray-900">{{ $item->title }}</span>
+                            </div>
+                        </td>
                         <td class="py-3.5 px-4 text-gray-600">{{ $item->category->name ?? 'Немає' }}</td>
                         <td class="py-3.5 px-4 text-gray-600">{{ $item->capacity }} / {{ $item->applications_count }}</td>
                         <td class="py-3.5 px-4">

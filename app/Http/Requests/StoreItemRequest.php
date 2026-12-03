@@ -20,7 +20,7 @@ class StoreItemRequest extends FormRequest
             'starts_at' => 'required|date|after:now',
             'ends_at' => 'required|date|after:starts_at',
             'capacity' => 'required|integer|min:1|max:10000',
-            'image' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,webp|max:5120',
             'status' => 'required|in:draft,published,archived',
         ];
     }
@@ -46,7 +46,7 @@ class StoreItemRequest extends FormRequest
             'capacity.max' => 'Кількість місць не може перевищувати 10000.',
             'image.image' => 'Завантажений файл має бути зображенням.',
             'image.mimes' => 'Формат зображення має бути JPEG, PNG або WebP.',
-            'image.max' => 'Розмір зображення не повинен перевищувати 2 МБ.',
+            'image.max' => 'Розмір зображення не повинен перевищувати 5 МБ.',
             'status.in' => 'Некоректний статус об\'єкта.',
         ];
     }
